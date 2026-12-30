@@ -1,1 +1,6 @@
-tmux/plugins/
+# TPM clones plugins here; they are third-party repos with their own .git dirs.
+# (The old rule said tmux/plugins/, which never matched the real path.)
+tmux/.config/tmux/plugins/
+
+# BibTeX library: local reading list, managed with scripts/bib
+bib/

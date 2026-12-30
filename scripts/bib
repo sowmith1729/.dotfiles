@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""bib — add entries to the master BibTeX library.
+
+  bib --add           paste an entry, then Ctrl-D
+  bib --add FILE      add the entries in FILE
+  xclip -o | bib --add
+  bib --open          open the library in $EDITOR (nvim)
+  bib path            print the library path
+  bib --help
+
+Only ever appends, separated by a blank line — nothing already in the file is
+rewritten, so your comments and formatting are safe. If the entry looks like
+one you already have (same key, or same title) it shows you and asks first.
+
+To search the library use <leader>sb in nvim. To edit or delete an entry,
+use bib --open
+"""
+import os, re, sys
+
+LIB = os.path.expanduser(os.environ.get("BIB_LIBRARY", "~/.dotfiles/bib/library.bib"))
+KEY = re.compile(r"@\w+\s*[{(]\s*([^,\s]+)")
+TITLE = re.compile(r'(?is)\btitle\s*=\s*[{"](.+?)[}"]\s*[,\n]')
+
+
+def norm(t):
+    return re.sub(r"[^a-z0-9]", "", t.lower())
+
+
+def ask(question):
+    """Ask on the terminal. stdin may be the pasted entry, and /dev/tty is not
+    seekable, so read and write need separate handles."""
+    try:
+        with open("/dev/tty", "w") as w, open("/dev/tty", "r") as r:
+            w.write(question)
+            w.flush()
+            return r.readline().strip().lower().startswith("y")
+    except OSError:
+        print("  (no terminal to ask on — not appended)")
+        return False
+
+
+def main():
+    args = sys.argv[1:]
+    if not args or args[0] in ("-h", "--help", "help"):
+        return print(__doc__)
+    if args[0] == "path":
+        return print(LIB)
+    if args[0] in ("--open", "-o", "open"):
+        ed = os.environ.get("EDITOR", "nvim")
+        os.execvp(ed, [ed, LIB])
+    if args[0] not in ("--add", "-a", "add"):
+        sys.exit(f"bib: unknown option {args[0]!r} — try: bib --help")
+
+    src = args[1] if len(args) > 1 else None
+    if src:
+        entry = open(os.path.expanduser(src)).read()
+    else:
+        if sys.stdin.isatty():
+            print("paste a BibTeX entry, then Ctrl-D  (Ctrl-C to cancel)")
+        entry = sys.stdin.read()
+
+    key = KEY.search(entry)
+    if not key:
+        sys.exit("bib: no '@type{key,' found — is that BibTeX?")
+    key = key.group(1)
+
+    lib = open(LIB).read() if os.path.exists(LIB) else ""
+    title = TITLE.search(entry)
+    clash = None
+    if re.search(r"@\w+\s*[{(]\s*" + re.escape(key) + r"\s*,", lib):
+        clash = f"key '{key}' is already in the library"
+    elif title and norm(title.group(1)) in {norm(t) for t in TITLE.findall(lib)}:
+        clash = "an entry with the same title is already in the library"
+
+    if clash:
+        print(f"  ? {clash}")
+        if not ask("    add it anyway? [y/N] "):
+            return print("  = skipped")
+
+    with open(LIB, "a") as f:
+        f.write(("" if not lib.strip() else "\n" if lib.endswith("\n") else "\n\n") + entry.strip() + "\n")
+    print(f"  + {key}")
+
+
+main()

@@ -125,6 +125,8 @@ alias tn='tmux new -As'
 alias wifi-ls='sudo wpa_cli list_networks'
 alias wifi-scan='sudo iw dev wlan0 scan'
 alias "wacomn"='xsetwacom list devices | grep "Wacom Intuos S Pen stylus" | grep -o "[0-9]*" | awk "{print $2}" | xargs -I {} xsetwacom set {} MapToOutput next'
+alias redobuild='cd .. && rm -rf build && mkdir build && cd build'
+alias blogdate="date '+%Y-%m-%dT%H:%M:%S%:z'"
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 export PATH="$HOME/.local/nvim/bin:$PATH"
@@ -145,6 +147,11 @@ export LD_LIBRARY_PATH="$HOME/.local/cuda-12.9/lib64:$LD_LIBRARY_PATH"
 export PATH="$HOME/.local/onetbb-22.2/include:$PATH"
 export LD_LIBRARY_PATH="$HOME/.local/onetbb-22.2/lib:$LD_LIBRARY_PATH"
 export PATH="$HOME/.dotfiles/scripts/:$PATH"
+
+export PATH="$HOME/.local/nvidia/hpc_sdk/Linux_x86_64/25.9/compilers/bin:$PATH"
+export MANPATH="$HOME/.local/nvidia/hpc_sdk/Linux_x86_64/25.9/compilers/man:$MANPATH"
+export PATH="$HOME/.local/nvidia/hpc_sdk/Linux_x86_64/25.9/comm_libs/mpi/bin:$PATH"
+
 # export PATH="$HOME/.local/cmake-4.0.2-linux-x86_64/bin:$PATH"
 # export PATH="$HOME/.local/llvm20-assert/bin:$PATH"
 # export LD_LIBRARY_PATH="$HOME/.local/llvm20-assert/lib:$LD_LIBRARY_PATH"
@@ -163,3 +170,8 @@ export NVM_DIR="$HOME/.nvm"
 
 export PATH="$HOME/.modular/bin:$PATH"
 source /usr/share/nvm/init-nvm.sh
+
+
+[ -f "/home/sowmithk/.local/share/vastai/env.sh" ] && . "/home/sowmithk/.local/share/vastai/env.sh"  # vastai shell setup
+
+[ -f "/home/sowmithk/.ghcup/env" ] && . "/home/sowmithk/.ghcup/env" # ghcup-env
